@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>锡林郭勒 5天4晚 · 草原湖泊沙地自驾</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+:root {
+  --bg: #faf7f2;
+  --bg-card: #ffffff;
+  --bg-accent: #f6f0e6;
+  --text: #3c2e1f;
+  --text-dim: #8b7355;
+  --text-muted: #b8a088;
+  --accent: #c1783e;
+  --accent-2: #7a9a5e;
+  --accent-light: #f0dfc6;
+  --accent-warm: #fef6ee;
+  --border: #e8ded0;
+  --shadow-sm: 0 1px 2px rgba(60,46,31,0.04);
+  --shadow: 0 2px 8px rgba(60,46,31,0.06);
+  --shadow-md: 0 4px 16px rgba(60,46,31,0.08);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-xs: 6px;
+  --font-display: 'Georgia', 'Noto Serif SC', 'STSong', 'STKaiti', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image: radial-gradient(ellipse at 50% 0%, rgba(193,120,62,0.03) 0%, transparent 60%);
+}
+
+.container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 18px 48px;
+}
+
+/* ---- Header ---- */
+.header {
+  text-align: center;
+  padding: 36px 0 24px;
+}
+.header h1 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+}
+.header .subtitle {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 5px 20px;
+  background: var(--accent-light);
+  color: var(--accent);
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* ---- TOC ---- */
+.toc {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-top: 8px;
+  box-shadow: var(--shadow-sm);
+}
+.toc-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  letter-spacing: 0.04em;
+}
+.toc-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.toc-list a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg-accent);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.toc-list a:hover {
+  background: var(--accent-light);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.toc-list a .toc-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ---- Section ---- */
+.section { margin-top: 32px; }
+.section-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.02em;
+}
+.section-title .icon { font-size: 24px; }
+
+/* ---- Checklist ---- */
+.pretrip-todo { list-style: none; padding: 0; }
+.todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+.todo-item:hover { border-color: var(--accent-light); }
+.todo-item input[type="checkbox"] {
+  margin-top: 2px;
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.todo-deadline {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: 12px;
+  background: var(--accent-warm);
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* ---- Card ---- */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s;
+}
+
+/* ---- Info Grid ---- */
+.info-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.info-item {
+  background: var(--bg-accent);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+}
+.info-item .label {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.info-item .value { font-size: 15px; font-weight: 700; color: var(--text); }
+
+/* ---- Tags ---- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 2px 4px 2px 0;
+  letter-spacing: 0.02em;
+}
+.tag-weather { background: #e9f0fb; color: #4a7ab5; }
+.tag-packing { background: #f0ede2; color: #8b7355; }
+.tag-warn { background: #fef3e4; color: #c1783e; }
+.tag-green { background: #edf2e8; color: #6b8a5e; }
+
+/* ---- Flights ---- */
+.flight-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  transition: box-shadow 0.2s;
+}
+.flight-card:hover { box-shadow: var(--shadow-sm); }
+.flight-card.booked {
+  border-left: 3px solid var(--accent-2);
+  background: linear-gradient(135deg, #fafcf8, #fff);
+}
+.flight-route { font-weight: 700; font-size: 15px; }
+.flight-info { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+.flight-badge {
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+.flight-badge.booked { background: #e8f0e0; color: #5a7a4e; }
+
+/* ---- Hotels ---- */
+.hotel-grid { display: grid; gap: 12px; }
+
+/* ---- Disclaimer ---- */
+.disclaimer {
+  background: var(--accent-warm);
+  border: 1px solid #f0dcc0;
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  font-size: 12px;
+  color: #8b7355;
+  line-height: 1.7;
+}
+.disclaimer strong { color: var(--accent); }
+
+/* ---- Route Overview ---- */
+.route-overview {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 8px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---- Map ---- */
+#map {
+  height: 320px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  z-index: 0;
+}
+.route-pin { background: none !important; border: none !important; }
+.route-pin__num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(193,120,62,0.35);
+}
+.leaflet-popup-content { font-family: var(--font-body); font-size: 13px; }
+.leaflet-popup-content b { color: var(--text); }
+.leaflet-popup-content a { color: var(--accent); font-weight: 600; }
+
+/* ---- Timeline ---- */
+.day-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s;
+}
+.day-card:hover { box-shadow: var(--shadow); }
+.day-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.day-date {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+}
+.day-weekday { font-size: 13px; color: var(--text-dim); font-weight: 500; }
+.day-theme {
+  font-size: 13px;
+  color: var(--accent);
+  font-style: italic;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px dotted var(--border);
+}
+.day-driving {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.slot {
+  position: relative;
+  padding: 14px 14px 14px 18px;
+  margin-bottom: 8px;
+  border-left: 2px solid var(--accent-light);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--bg-accent);
+}
+.slot:last-child { margin-bottom: 0; }
+.slot-period {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.slot-name { font-size: 15px; font-weight: 700; }
+.slot-time { font-size: 12px; color: var(--text-dim); margin: 3px 0; }
+
+.slot-photo {
+  width: 100%;
+  aspect-ratio: 16/9;
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  margin: 10px 0;
+  background: var(--bg);
+  position: relative;
+}
+.slot-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.slot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+.slot-meta .tag { font-size: 10px; padding: 3px 8px; }
+
+.slot-note {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  line-height: 1.6;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.6);
+  border-radius: var(--radius-xs);
+}
+
+.reminder-badge {
+  display: inline-block;
+  background: var(--accent-warm);
+  color: var(--accent);
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+/* ---- Dining ---- */
+.dining-card {
+  background: linear-gradient(135deg, var(--bg-accent), #faf7f2);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-top: 10px;
+}
+.dining-card .meal-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.dining-card .place { font-weight: 600; margin: 3px 0; }
+.dining-card .hours { font-size: 12px; color: var(--text-dim); }
+.dish-list { margin-top: 6px; }
+.dish-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 3px 0;
+  border-bottom: 1px dotted rgba(0,0,0,0.04);
+}
+.dish-item:last-child { border-bottom: none; }
+
+/* ---- Tips ---- */
+.tip-list { list-style: none; padding: 0; }
+.tip-list li {
+  padding: 10px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  font-size: 13px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  transition: border-color 0.2s;
+}
+.tip-list li:hover { border-color: var(--accent-light); }
+.tip-list li .tip-icon { flex-shrink: 0; font-size: 15px; }
+
+/* ---- Day Tips + Alternatives ---- */
+.day-tip {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  background: rgba(193,120,62,0.04);
+  border-radius: var(--radius-sm);
+  line-height: 1.6;
+}
+
+/* ---- Responsive ---- */
+@media (min-width: 768px) {
+  .container { max-width: 920px; padding: 32px 28px 56px; }
+  .header h1 { font-size: 38px; }
+  .info-grid { grid-template-columns: repeat(4, 1fr); }
+  .toc-list { grid-template-columns: repeat(4, 1fr); }
+  #map { height: 440px; }
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .day-card { margin-bottom: 0; }
+  .hotel-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .flight-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .flight-card { margin-bottom: 0; }
+  .slot-photo { aspect-ratio: 3/2; }
+}
+
+@media (min-width: 1024px) {
+  .container { max-width: 960px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ====== HEADER ====== -->
+<header class="header">
+  <h1>锡林郭勒 5天4晚<br>草原 · 湖泊 · 沙地自驾</h1>
+  <div class="subtitle">2026年6月22日 – 6月26日 · 5人同行 · 大地色系</div>
+</header>
+
+<!-- ====== TOC ====== -->
+<nav class="toc">
+  <div class="toc-title">目录 · 快速跳转</div>
+  <ul class="toc-list">
+    <li><a href="#toc-checklist"><span class="toc-num">1</span>待办清单</a></li>
+    <li><a href="#toc-pretrip"><span class="toc-num">2</span>行前须知</a></li>
+    <li><a href="#toc-flights"><span class="toc-num">3</span>交通航班</a></li>
+    <li><a href="#toc-hotels"><span class="toc-num">4</span>住宿酒店</a></li>
+    <li><a href="#toc-map"><span class="toc-num">5</span>路线地图</a></li>
+    <li><a href="#toc-timeline"><span class="toc-num">6</span>每日行程</a></li>
+    <li><a href="#toc-tips"><span class="toc-num">7</span>实用贴士</a></li>
+  </ul>
+</nav>
+
+<!-- ====== PRE-TRIP CHECKLIST ====== -->
+<section class="section" id="toc-checklist">
+  <h2 class="section-title"><span class="icon">📋</span>出发前待办清单</h2>
+  <ul class="pretrip-todo" id="checklist"></ul>
+</section>
+
+<!-- ====== PRE-TRIP ESSENTIALS ====== -->
+<section class="section" id="toc-pretrip">
+  <h2 class="section-title"><span class="icon">🌦️</span>行前须知 · 6月下旬锡林郭勒</h2>
+
+  <div class="info-grid">
+    <div class="info-item">
+      <div class="label">气温</div>
+      <div class="value">11°C – 28°C</div>
+    </div>
+    <div class="info-item">
+      <div class="label">昼夜温差</div>
+      <div class="value">可达 15–17°C</div>
+    </div>
+    <div class="info-item">
+      <div class="label">降水</div>
+      <div class="value">午后短时雷阵雨</div>
+    </div>
+    <div class="info-item">
+      <div class="label">日落时间</div>
+      <div class="value">约 20:00</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <p><span class="tag tag-weather">天气</span> 6月下旬锡林郭勒平均气温 19.4°C，白天 26-28°C、夜间可降至 11°C。午后偶有短时雷阵雨（来得快去得也快），上午与傍晚多为晴天。草原紫外线强烈，AQI 常年优。</p>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-packing">穿搭</span> 白天短袖+防晒衣，早晚务必加一件薄冲锋衣或抓绒外套（车内常备）。防滑运动鞋/徒步鞋（榆木川林间土路）。墨镜+宽檐帽+SPF50+防晒霜必备。草原蚊虫午后活跃，备防蚊喷雾。</p>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-green">支付</span> 锡林浩特市区微信/支付宝全覆盖；多伦、正蓝旗餐馆也支持移动支付。建议备少量现金（¥500左右）给牧区小店或路边摊。</p>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-green">必备 App</span> <strong>高德地图</strong>（内蒙古地区路线优于百度，提前下载"锡林郭勒盟"离线地图——草原深处信号弱）；<strong>携程/去哪儿</strong>（酒店即到即订）；天气 App 关注雷电预警。</p>
+  </div>
+
+  <div class="card">
+    <p><span class="tag tag-warn">购票时机</span> 多伦湖门票 ¥40/人、元上都遗址 ¥40/人，均可在景区门口现场购买即可，6月下旬非最旺季，无需提前抢票。租车建议提前 7 天在 App 预约 SUV 车型。</p>
+  </div>
+</section>
+
+<!-- ====== FLIGHTS ====== -->
+<section class="section" id="toc-flights">
+  <h2 class="section-title"><span class="icon">✈️</span>交通 · 已预订</h2>
+
+  <div class="flight-list">
+    <div class="flight-card">
+      <div>
+        <div class="flight-route">G8850 动车</div>
+        <div class="flight-info">天津站 → 大兴机场站</div>
+      </div>
+      <div>
+        <span class="flight-badge booked">已预订</span>
+        <div style="font-size:12px;color:var(--text-dim);text-align:right;">6/22 下午</div>
+      </div>
+    </div>
+    <div class="flight-card booked">
+      <div>
+        <div class="flight-route">CA8625 航班</div>
+        <div class="flight-info">北京大兴 → 锡林浩特</div>
+        <div style="font-size:12px;color:var(--text-dim);">中国国航 · 约 1.5 小时</div>
+      </div>
+      <div>
+        <span class="flight-badge booked">已预订</span>
+        <div style="font-size:12px;color:var(--text-dim);text-align:right;">6/22 19:15–20:45</div>
+      </div>
+    </div>
+    <div class="flight-card booked">
+      <div>
+        <div class="flight-route">CA1110 航班</div>
+        <div class="flight-info">锡林浩特 → 北京首都</div>
+        <div style="font-size:12px;color:var(--text-dim);">中国国航 · 约 1.5 小时</div>
+      </div>
+      <div>
+        <span class="flight-badge booked">已预订</span>
+        <div style="font-size:12px;color:var(--text-dim);text-align:right;">6/26 12:55–14:25</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:12px;">
+    <p style="font-size:13px;"><span class="tag tag-warn">租车</span> 锡林浩特机场到达厅设有一嗨租车、神州租车柜台，建议提前 App 预约 <strong>7座SUV</strong>（5人+行李），机场取还。参考价约 ¥300-500/天。6月下旬建议提前 7 天预约确保有车。</p>
+  </div>
+</section>
+
+<!-- ====== HOTELS ====== -->
+<section class="section" id="toc-hotels">
+  <h2 class="section-title"><span class="icon">🏨</span>酒店 · 舒适型</h2>
+
+  <div class="card" style="background:#f5ede0;border:1px solid var(--accent);">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700;">6月22日（周一）· 第 1 晚</div>
+        <div style="font-size:16px;font-weight:700;margin:2px 0;">全季酒店（维多利亚广场店）</div>
+        <div style="font-size:13px;color:var(--text-dim);">📍 锡林浩特 · 维多利广场北侧</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="tier-badge tier-mid" style="background:#e8f0e4;color:#5a7a4e;font-size:13px;padding:4px 12px;">舒适型</span>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px;">约 ¥350/间/晚 · 双床房 ×2</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700;">6月23日（周二）· 第 2 晚</div>
+        <div style="font-size:16px;font-weight:700;margin:2px 0;">多伦大酒店</div>
+        <div style="font-size:13px;color:var(--text-dim);">📍 多伦县 · 政府广场东侧（近文化公园）</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="tier-badge tier-mid" style="background:#e8f0e4;color:#5a7a4e;font-size:13px;padding:4px 12px;">舒适型</span>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px;">约 ¥480/间/晚 · 三人房 ×1 + 双床房 ×1</div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--accent);margin-top:6px;">✅ 2024年全新装修 · 优选三人房（3张1.2m单人床·零压床垫·智能客控·独立卫浴）</div>
+  </div>
+
+  <div class="card" style="margin-top:10px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700;">6月24日（周三）· 第 3 晚</div>
+        <div style="font-size:16px;font-weight:700;margin:2px 0;">多伦大酒店</div>
+        <div style="font-size:13px;color:var(--text-dim);">📍 多伦县 · 政府广场东侧（近文化公园）</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="tier-badge tier-mid" style="background:#e8f0e4;color:#5a7a4e;font-size:13px;padding:4px 12px;">舒适型</span>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px;">约 ¥480/间/晚 · 三人房 ×1 + 双床房 ×1</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:10px;background:#f5ede0;border:1px solid var(--accent);">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <div style="font-size:11px;color:var(--accent);font-weight:700;">6月25日（周四）· 第 4 晚</div>
+        <div style="font-size:16px;font-weight:700;margin:2px 0;">全季酒店（维多利亚广场店）</div>
+        <div style="font-size:13px;color:var(--text-dim);">📍 锡林浩特 · 维多利广场北侧</div>
+      </div>
+      <div style="text-align:right;">
+        <span class="tier-badge tier-mid" style="background:#e8f0e4;color:#5a7a4e;font-size:13px;padding:4px 12px;">舒适型</span>
+        <div style="font-size:13px;color:var(--text-dim);margin-top:4px;">约 ¥350/间/晚 · 双床房 ×2</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="font-size:13px;color:var(--text-dim);margin-top:10px;">4 晚住宿总预算约 ¥3,600–4,900（2 间双床房 ×2 晚 + 1 间三人房+1 间双床房 ×2 晚）。多伦大酒店 2024 年全新装修，零压床垫+智能客控+迷你冰箱，三人房为 3 张 1.2m 独立单人床。</div>
+</section>
+
+<!-- ====== DISCLAIMER ====== -->
+<div class="disclaimer" style="margin-top:24px;">
+  <strong>免责声明</strong>：本页全部信息（天气、航班、酒店、餐厅、景点、门票、价格、营业时间、评分、活动等）均为 AI 基于公开资料整理的参考建议，可能不准确或已过时，不保证与实时情况一致。请务必在官方渠道/订票订房/地图等 App 上核实后再做决定或前往。
+</div>
+
+<!-- ====== MAP ====== -->
+<section class="section" id="toc-map">
+  <h2 class="section-title"><span class="icon">🗺️</span>自驾路线地图</h2>
+
+  <!-- Route Overview Diagram -->
+  <div class="route-overview">
+    <svg viewBox="0 0 400 680" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto;max-width:420px;">
+      <defs>
+        <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
+          <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#3c2e1f" flood-opacity="0.06"/>
+        </filter>
+        <linearGradient id="d2g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c1783e"/><stop offset="100%" stop-color="#d4955e"/></linearGradient>
+        <linearGradient id="d3g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6b8a5e"/><stop offset="100%" stop-color="#8ba87a"/></linearGradient>
+        <linearGradient id="d4g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7a7860"/><stop offset="100%" stop-color="#9a9878"/></linearGradient>
+      </defs>
+
+      <!-- Background -->
+      <rect x="10" y="10" width="380" height="662" rx="20" fill="#fff" filter="url(#softShadow)"/>
+
+      <!-- Title -->
+      <text x="200" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#3c2e1f" font-family="Georgia,serif" letter-spacing="1">锡林郭勒自驾路线总览</text>
+      <line x1="140" y1="46" x2="260" y2="46" stroke="#e0d5c7" stroke-width="1"/>
+
+      <!-- ====== Vertical spine ====== -->
+      <line x1="200" y1="62" x2="200" y2="648" stroke="#e0d5c7" stroke-width="1.5" stroke-dasharray="2 6"/>
+
+      <!-- ====== Day 1 · Arrival ====== -->
+      <circle cx="200" cy="74" r="5" fill="#8b7355"/>
+      <rect x="56" y="56" width="100" height="36" rx="18" fill="#f5ede0"/>
+      <text x="106" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="#8b7355">Day 1 · 6/22 周一</text>
+      <text x="106" y="84" text-anchor="middle" font-size="11" fill="#3c2e1f">✈ 抵达锡林浩特</text>
+
+      <text x="290" y="72" font-size="9" fill="#8b7355">天津 → 大兴 →</text>
+      <text x="290" y="84" font-size="9" fill="#8b7355">锡林浩特 G8850+CA8625</text>
+
+      <!-- spine segment D1→D2 -->
+      <line x1="200" y1="79" x2="200" y2="122" stroke="#c1783e" stroke-width="2.5" stroke-linecap="round"/>
+
+      <!-- ====== Day 2 · Southbound ====== -->
+      <rect x="30" y="126" width="340" height="204" rx="18" fill="#fef9f3" stroke="url(#d2g)" stroke-width="1.2" filter="url(#softShadow)"/>
+
+      <!-- D2 Header pill -->
+      <rect x="70" y="114" width="260" height="26" rx="13" fill="url(#d2g)"/>
+      <text x="200" y="131" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Day 2 · 6/23 周二 · 南下 · 约 240km</text>
+
+      <!-- D2 flow: 3 nodes in a row -->
+      <circle cx="90" cy="178" r="24" fill="#fff" stroke="#c1783e" stroke-width="2"/>
+      <text x="90" y="181" text-anchor="middle" font-size="11" font-weight="700" fill="#c1783e">出发</text>
+      <text x="90" y="216" text-anchor="middle" font-size="10" fill="#3c2e1f">锡林浩特</text>
+
+      <line x1="114" y1="178" x2="156" y2="178" stroke="#c1783e" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="160,174 168,178 160,182" fill="#c1783e"/>
+
+      <circle cx="200" cy="178" r="18" fill="#fff" stroke="#c1783e" stroke-width="1.8"/>
+      <text x="200" y="181" text-anchor="middle" font-size="9" font-weight="600" fill="#c1783e">经停</text>
+      <text x="200" y="216" text-anchor="middle" font-size="10" fill="#3c2e1f">浑善达克沙地</text>
+      <text x="200" y="230" text-anchor="middle" font-size="8" fill="#8b7355">花园沙漠 · 免费</text>
+
+      <line x1="218" y1="178" x2="260" y2="178" stroke="#c1783e" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="264,174 272,178 264,182" fill="#c1783e"/>
+
+      <circle cx="310" cy="178" r="24" fill="#c1783e"/>
+      <text x="310" y="181" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">宿</text>
+      <text x="310" y="216" text-anchor="middle" font-size="10" fill="#3c2e1f">多伦县城</text>
+      <text x="310" y="230" text-anchor="middle" font-size="8" fill="#8b7355">多伦大酒店</text>
+
+      <!-- D2 sub: afternoon -->
+      <line x1="310" y1="202" x2="310" y2="258" stroke="#c1783e" stroke-width="1.5" stroke-dasharray="3 3" stroke-linecap="round"/>
+      <rect x="248" y="258" width="124" height="56" rx="14" fill="#fff" stroke="#e0d5c7" stroke-width="0.8"/>
+      <text x="310" y="278" text-anchor="middle" font-size="9" font-weight="600" fill="#c1783e">下午 · 东环线</text>
+      <text x="310" y="294" text-anchor="middle" font-size="10" fill="#3c2e1f">鲸鱼岛 · 牦牛湖 · 钓鱼岛</text>
+      <text x="310" y="307" text-anchor="middle" font-size="8" fill="#8b7355">📸 东线下午顺光</text>
+
+      <!-- spine D2→D3 -->
+      <line x1="200" y1="330" x2="200" y2="370" stroke="#6b8a5e" stroke-width="2.5" stroke-linecap="round"/>
+
+      <!-- ====== Day 3 · Lake Loop ====== -->
+      <rect x="30" y="374" width="340" height="130" rx="18" fill="#f5f8f2" stroke="url(#d3g)" stroke-width="1.2" filter="url(#softShadow)"/>
+
+      <rect x="70" y="362" width="260" height="26" rx="13" fill="url(#d3g)"/>
+      <text x="200" y="379" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Day 3 · 6/24 周三 · 环湖慢拍 · 约 60km</text>
+
+      <circle cx="80" cy="436" r="18" fill="#6b8a5e"/>
+      <text x="80" y="439" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">上午</text>
+      <text x="80" y="468" text-anchor="middle" font-size="10" fill="#3c2e1f">西环线</text>
+      <text x="80" y="482" text-anchor="middle" font-size="8" fill="#8b7355">起云台 · 绮望廊 · 花海</text>
+
+      <line x1="98" y1="436" x2="162" y2="436" stroke="#8ba87a" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+
+      <circle cx="200" cy="436" r="18" fill="#6b8a5e"/>
+      <text x="200" y="439" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">午后</text>
+      <text x="200" y="468" text-anchor="middle" font-size="10" fill="#3c2e1f">榆木川</text>
+      <text x="200" y="482" text-anchor="middle" font-size="8" fill="#8b7355">天然榆树林 · 徒步</text>
+
+      <line x1="218" y1="436" x2="282" y2="436" stroke="#8ba87a" stroke-width="1.5" stroke-dasharray="4 3" stroke-linecap="round"/>
+
+      <circle cx="320" cy="436" r="18" fill="#6b8a5e"/>
+      <text x="320" y="439" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">傍晚</text>
+      <text x="320" y="468" text-anchor="middle" font-size="10" fill="#3c2e1f">观海舟</text>
+      <text x="320" y="482" text-anchor="middle" font-size="8" fill="#8b7355">沙滩 · 日落人像</text>
+
+      <!-- spine D3→D4 -->
+      <line x1="200" y1="504" x2="200" y2="544" stroke="#7a7860" stroke-width="2.5" stroke-linecap="round"/>
+
+      <!-- ====== Day 4 · Return ====== -->
+      <rect x="30" y="548" width="340" height="98" rx="18" fill="#f8f7f3" stroke="url(#d4g)" stroke-width="1.2" filter="url(#softShadow)"/>
+
+      <rect x="70" y="536" width="260" height="26" rx="13" fill="url(#d4g)"/>
+      <text x="200" y="553" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Day 4 · 6/25 周四 · 返程北上 · 约 260km</text>
+
+      <circle cx="110" cy="600" r="20" fill="#fff" stroke="#7a7860" stroke-width="2"/>
+      <text x="110" y="603" text-anchor="middle" font-size="9" font-weight="600" fill="#7a7860">上午</text>
+      <text x="110" y="632" text-anchor="middle" font-size="10" fill="#3c2e1f">元上都遗址</text>
+      <text x="110" y="644" text-anchor="middle" font-size="8" fill="#8b7355">世界遗产 · 金莲川</text>
+
+      <line x1="130" y1="600" x2="250" y2="600" stroke="#7a7860" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="254,596 262,600 254,604" fill="#7a7860"/>
+
+      <circle cx="290" cy="600" r="20" fill="#7a7860"/>
+      <text x="290" y="603" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">傍晚</text>
+      <text x="290" y="632" text-anchor="middle" font-size="10" fill="#3c2e1f">返回锡林浩特</text>
+      <text x="290" y="644" text-anchor="middle" font-size="8" fill="#8b7355">全季酒店</text>
+
+      <!-- spine D4→D5 -->
+      <line x1="200" y1="646" x2="200" y2="654" stroke="#e0d5c7" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- ====== Day 5 · Departure ====== -->
+      <circle cx="200" cy="664" r="5" fill="#8b7355"/>
+      <rect x="56" y="650" width="120" height="30" rx="15" fill="#f5ede0"/>
+      <text x="116" y="669" text-anchor="middle" font-size="10" font-weight="700" fill="#8b7355">Day 5 · 6/26 周五</text>
+
+      <text x="280" y="664" font-size="10" fill="#3c2e1f">✈ CA1110 飞回北京首都</text>
+      <text x="280" y="678" font-size="9" fill="#8b7355">12:55 起飞 · 约 14:25 抵达</text>
+    </svg>
+  </div>
+
+  <div id="map"></div>
+  <div style="font-size:12px;color:var(--text-dim);text-align:center;">编号按行程顺序，虚线为自驾路线 · 点击标记可跳转手机导航</div>
+</section>
+
+<!-- ====== DAILY TIMELINE ====== -->
+<section class="section" id="toc-timeline">
+  <h2 class="section-title"><span class="icon">📅</span>每日行程</h2>
+
+  <div class="day-grid">
+
+    <!-- Day 1: June 22 -->
+    <div class="day-card">
+      <div class="day-header">
+        <span class="day-date">Day 1</span>
+        <span class="day-weekday">6/22 周一</span>
+      </div>
+      <div class="day-theme">抵达 · 飞越燕山入草原</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">🚗 今日驾驶：机场→酒店 约 15 分钟</div>
+
+      <div class="slot">
+        <div class="slot-period">下午</div>
+        <div class="slot-name">G8850 动车</div>
+        <div class="slot-time">天津站 → 大兴机场站</div>
+        <div class="slot-meta">
+          <span class="tag tag-green">高铁</span>
+          <span class="tag">约 40 分钟</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">傍晚</div>
+        <div class="slot-name">CA8625 飞往锡林浩特</div>
+        <div class="slot-time">19:15 起飞 · 约 20:45 抵达</div>
+        <div class="slot-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Xilinhot_Airport.jpg?width=600" alt="锡林浩特机场" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+        <div class="slot-meta">
+          <span class="tag tag-green">中国国航</span>
+          <span class="tag">约 1.5h</span>
+          <span class="tag">已预订</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">晚上</div>
+        <div class="slot-name">机场取车 + 入住酒店</div>
+        <div class="slot-time">21:00–21:30</div>
+        <div class="slot-meta">
+          <span class="tag tag-warn">一嗨/神州柜台取 SUV</span>
+          <span class="tag">全季酒店（维多利亚广场店）</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 2: June 23 -->
+    <div class="day-card">
+      <div class="day-header">
+        <span class="day-date">Day 2</span>
+        <span class="day-weekday">6/23 周二</span>
+      </div>
+      <div class="day-theme">南下 · 草原沙地交响曲</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">🚗 今日驾驶：约 240km · 边走边停约 4–5h</div>
+
+      <div class="slot">
+        <div class="slot-period">早晨 8:00</div>
+        <div class="slot-name">蒙式早茶</div>
+        <div class="slot-time">锡林浩特 · 塞伊德蒙餐</div>
+        <div class="slot-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mongolian_milk_tea.jpg?width=600" alt="蒙古锅茶" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+        <div class="slot-meta">
+          <span class="tag">锅茶+蒙古包子+奶皮子</span>
+          <span class="tag">5人约 ¥200</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">上午 10:00</div>
+        <div class="slot-name">出发南下 · 草原公路</div>
+        <div class="slot-time">沿 G207/G239 向南，一路草原风光</div>
+        <div class="slot-meta">
+          <span class="tag tag-green">沿途牛羊成群</span>
+          <span class="tag">随时靠边停车拍照</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">上午 11:30</div>
+        <div class="slot-name">浑善达克沙地（边缘停靠）</div>
+        <div class="slot-time">停留约 40 分钟拍照</div>
+        <div class="slot-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hunshandake_Sandy_Land.jpg?width=600" alt="浑善达克沙地" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+        <div class="slot-meta">
+          <span class="tag tag-green">"花园沙漠"</span>
+          <span class="tag">沙丘+湖泊+榆树疏林</span>
+          <span class="tag">免费</span>
+          <span class="tag">航拍绝佳</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">沙丘低矮、水草丰美——这里不是黄沙漫天，而是湖泊点缀在沙地间的奇景，被称为中国最美沙地。6月沙地植被返青，沙绿相间，层次极佳。</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">下午 13:00</div>
+        <div class="slot-name">抵达多伦县城 · 午餐</div>
+        <div class="slot-time">多伦羊肉馆 / 海伦肉饼</div>
+        <div class="slot-meta">
+          <span class="tag">多伦特色羊肉</span>
+          <span class="tag">5人约 ¥200</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">下午 14:30</div>
+        <div class="slot-name">入住多伦酒店 · 休整</div>
+        <div class="slot-time">多伦大酒店</div>
+        <div class="slot-meta">
+          <span class="tag tag-green">舒适型</span>
+          <span class="tag">休整 1.5h 躲避午后高温</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">下午 16:00–19:00</div>
+        <div class="slot-name">多伦湖 · 东环线（下午顺光）</div>
+        <div class="slot-time">东门进 → 鲸鱼岛 → 牦牛湖码头 → 钓鱼岛</div>
+        <div class="slot-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Duolun_Lake.jpg?width=600" alt="多伦湖" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+        <div class="slot-meta">
+          <span class="tag tag-warn">门票 ¥40/人</span>
+          <span class="tag">4A景区</span>
+          <span class="tag">环湖 41km</span>
+          <span class="tag">下午东线顺光</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">鲸鱼岛是东线第一站——沙岛形似鲸鱼浮于湖面，下午光线从西侧打来，湖面泛金。牦牛湖码头水面开阔，水鸟群飞。钓鱼岛在最窄山湾处，避风静水，意境极佳。黄金光线持续到 19:30。</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">晚上 19:30</div>
+        <div class="slot-name">多伦夜市</div>
+        <div class="slot-time">2000+ 摊位 · 烟火气十足</div>
+        <div class="slot-meta">
+          <span class="tag">羊肉串</span>
+          <span class="tag">烤鱿鱼</span>
+          <span class="tag">奶制品</span>
+        </div>
+      </div>
+
+      <div class="dining-card">
+        <div class="meal-label">午餐</div>
+        <div class="place">多伦羊肉馆</div>
+        <div class="hours">11:00–21:00</div>
+        <div class="dish-list">
+          <div class="dish-item"><span>手把羊肉</span><span>¥88/斤</span></div>
+          <div class="dish-item"><span>羊肉汆面</span><span>¥25</span></div>
+          <div class="dish-item"><span>海伦肉饼</span><span>¥15/个</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 3: June 24 -->
+    <div class="day-card">
+      <div class="day-header">
+        <span class="day-date">Day 3</span>
+        <span class="day-weekday">6/24 周三</span>
+      </div>
+      <div class="day-theme">漫游 · 多伦湖全天慢拍</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">🚗 今日驾驶：约 60km · 环湖+榆木川</div>
+      <div class="tip-list" style="margin-bottom:12px;">
+        <li><span class="tip-icon">💡</span> 全天节奏极慢——上午西环线顺光、下午榆木川漫步、黄昏沙滩人像，三个时段三种光线，是全程最适合拍照的一天。</li>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">早晨 7:30（可选）</div>
+        <div class="slot-name">多伦湖日出</div>
+        <div class="slot-time">东岸 · 湖面晨雾 + 山影</div>
+        <div class="slot-meta">
+          <span class="tag tag-warn">摄影爱好者早起</span>
+          <span class="tag">日出约 4:50</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">上午 9:30–12:30</div>
+        <div class="slot-name">多伦湖 · 西环线</div>
+        <div class="slot-time">西门进 → 起云台 → 绮望廊 → 花海</div>
+        <div class="slot-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath:Grassland_flowers_Inner_Mongolia.jpg?width=600" alt="草原花海" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+        <div class="slot-meta">
+          <span class="tag">起云台 · 双层观景</span>
+          <span class="tag">绮望廊 · 最高点全景</span>
+          <span class="tag">花海 · 观光小火车</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">起云台是西岸最南端的双层观景台，晨雾天气湖面升腾的水雾层叠壮观。绮望廊位于景区最高点，是拍全景的最佳机位。花海在西入口附近，6月下旬薰衣草、油菜花初开，观光小火车穿梭花田。</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">下午 14:00–16:30</div>
+        <div class="slot-name">榆木川</div>
+        <div class="slot-time">亚洲最大天然榆树林 · 林间光影漫步</div>
+        <div class="slot-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath:Elm_forest_Inner_Mongolia.jpg?width=600" alt="榆木川" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+        <div class="slot-meta">
+          <span class="tag tag-green">天然榆树林</span>
+          <span class="tag">林间土路徒步</span>
+          <span class="tag">长焦出片</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">滦河源国家森林公园的一部分，亚洲最大最古老的天然榆树林。午后阳光穿过树冠洒在林间，光影斑驳。林间有土路可散步，安静到只听见风声和鸟鸣。</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">下午 16:30–18:00</div>
+        <div class="slot-name">观海舟 · 沙滩区</div>
+        <div class="slot-time">黄金光线人像拍摄</div>
+        <div class="slot-meta">
+          <span class="tag tag-warn">最佳人像时段</span>
+          <span class="tag">沙滩+湖面</span>
+          <span class="tag">低角度暖光</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">傍晚 18:30</div>
+        <div class="slot-name">多伦湖日落</div>
+        <div class="slot-time">西岸 · 湖面如镜倒映晚霞</div>
+        <div class="slot-meta">
+          <span class="tag tag-warn">日落约 20:00</span>
+          <span class="tag">西岸拍倒影最佳</span>
+        </div>
+      </div>
+
+      <div class="dining-card">
+        <div class="meal-label">午餐</div>
+        <div class="place">湖边野餐（自带零食）或景区游客中心简餐</div>
+        <div class="hours" style="margin-top:4px;">景区内餐饮有限，建议多伦县城买好零食和水带进景区</div>
+      </div>
+      <div class="dining-card" style="margin-top:8px;">
+        <div class="meal-label">晚餐</div>
+        <div class="place">滦河全鱼宴 / 绿达涮府（多伦县城）</div>
+        <div class="hours">17:00–22:00</div>
+        <div class="dish-list">
+          <div class="dish-item"><span>滦河鲫鱼</span><span>¥68</span></div>
+          <div class="dish-item"><span>苏尼特涮羊肉</span><span>¥78/斤</span></div>
+          <div class="dish-item"><span>野菜拼盘</span><span>¥32</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 4: June 25 -->
+    <div class="day-card">
+      <div class="day-header">
+        <span class="day-date">Day 4</span>
+        <span class="day-weekday">6/25 周四</span>
+      </div>
+      <div class="day-theme">返程北上 · 穿越元帝国</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">🚗 今日驾驶：约 260km · 多伦→正蓝旗→锡林浩特</div>
+
+      <div class="slot">
+        <div class="slot-period">早晨 8:00</div>
+        <div class="slot-name">酒店早餐 · 退房</div>
+        <div class="slot-time">告别多伦</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">上午 9:30–11:30</div>
+        <div class="slot-name">元上都遗址博物馆</div>
+        <div class="slot-time">正蓝旗 · 2025年5月升级重开</div>
+        <div class="slot-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath:Site_of_Xanadu_Museum.jpg?width=600" alt="元上都遗址博物馆" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+        <div class="slot-meta">
+          <span class="tag tag-green">免费参观</span>
+          <span class="tag">9个展厅 400+展品</span>
+          <span class="tag">数字互动体验</span>
+          <span class="tag">建议 1.5–2h</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">先看博物馆再进遗址，理解会完全不同。三楼可用望远镜眺望遗址全貌——800年前的元帝国夏都尽收眼底。</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">上午 11:30–13:00</div>
+        <div class="slot-name">元上都遗址核心区</div>
+        <div class="slot-time">世界文化遗产 · 金莲川草原</div>
+        <div class="slot-photo"><img src="https://commons.wikimedia.org/wiki/Special:FilePath:Yuan_Shangdu_Site.jpg?width=600" alt="元上都遗址" loading="lazy" onerror="this.parentElement.style.display='none'"></div>
+        <div class="slot-meta">
+          <span class="tag tag-warn">门票 ¥40/人</span>
+          <span class="tag">电瓶车 ¥20/人</span>
+          <span class="tag">6月金莲花初开</span>
+          <span class="tag tag-green">世界遗产</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);margin-top:6px;">元上都——忽必烈登基之地，2012年列入世界文化遗产。中轴线：金莲川草原→闪电河→明德门→御天门→大安阁→穆清阁。6月下旬金莲花开始绽放，草原上星星点点的金色。电瓶车必坐（景区巨大），摆渡车送至御天门后步行游览。</div>
+        <span class="reminder-badge">⚠️ 景区无商店餐饮，出发前在上都镇备足水和食物</span>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">下午 13:00</div>
+        <div class="slot-name">正蓝旗午餐</div>
+        <div class="slot-time">原中缘涮府 / 新时代蒙餐馆</div>
+        <div class="slot-meta">
+          <span class="tag">蓝旗奶食甲天下</span>
+          <span class="tag">5人约 ¥200</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">下午 14:30–17:00</div>
+        <div class="slot-name">正蓝旗 → 锡林浩特</div>
+        <div class="slot-time">约 220km · 约 2.5h · 沿途最后欣赏草原风光</div>
+        <div class="slot-meta">
+          <span class="tag">G207/G239</span>
+          <span class="tag">草原公路告别</span>
+          <span class="tag">随时停车拍照</span>
+        </div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">下午 17:00</div>
+        <div class="slot-name">入住锡林浩特酒店</div>
+        <div class="slot-time">全季酒店（维多利亚广场店）/ 众华美丽豪</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">晚上 18:30</div>
+        <div class="slot-name">告别蒙餐盛宴</div>
+        <div class="slot-time">锡林宝格达蒙餐馆</div>
+        <div class="slot-meta">
+          <span class="tag tag-warn">手把肉 + 烤羊排 + 石头烤肉</span>
+          <span class="tag">5人约 ¥600–800</span>
+        </div>
+      </div>
+
+      <div class="dining-card">
+        <div class="meal-label">午餐</div>
+        <div class="place">原中缘涮府（正蓝旗）</div>
+        <div class="hours">11:00–21:00</div>
+        <div class="dish-list">
+          <div class="dish-item"><span>苏尼特涮羊肉</span><span>¥78/斤</span></div>
+        </div>
+      </div>
+      <div class="dining-card" style="margin-top:8px;">
+        <div class="meal-label">晚餐</div>
+        <div class="place">锡林宝格达蒙餐馆（锡林浩特）</div>
+        <div class="hours">11:00–22:00</div>
+        <div class="dish-list">
+          <div class="dish-item"><span>手把肉（乌珠穆沁羊）</span><span>¥98/斤</span></div>
+          <div class="dish-item"><span>烤羊排</span><span>¥128/份</span></div>
+          <div class="dish-item"><span>石头烤肉</span><span>¥138/份</span></div>
+          <div class="dish-item"><span>拔丝奶豆腐</span><span>¥38</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day 5: June 26 -->
+    <div class="day-card">
+      <div class="day-header">
+        <span class="day-date">Day 5</span>
+        <span class="day-weekday">6/26 周五</span>
+      </div>
+      <div class="day-theme">返程 · 带着草原回家</div>
+      <div style="font-size:13px;color:var(--text-dim);margin-bottom:12px;">🚗 今日驾驶：酒店→机场 约 15 分钟</div>
+
+      <div class="slot">
+        <div class="slot-period">早晨</div>
+        <div class="slot-name">自然醒 · 蒙式早茶或酒店早餐</div>
+        <div class="slot-time">最后尝一碗锅茶</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">上午 10:30</div>
+        <div class="slot-name">退房 · 驱车前往机场</div>
+        <div class="slot-time">市区到机场约 15 分钟</div>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">上午 11:00</div>
+        <div class="slot-name">机场还车 · 安检候机</div>
+        <div class="slot-time">预留 30 分钟还车手续</div>
+        <span class="reminder-badge">⚠️ 还车前加满油（机场附近有加油站）</span>
+      </div>
+
+      <div class="slot">
+        <div class="slot-period">中午 12:55</div>
+        <div class="slot-name">CA1110 飞回北京</div>
+        <div class="slot-time">约 14:25 抵达北京首都机场</div>
+        <div class="slot-meta">
+          <span class="tag tag-green">已预订</span>
+          <span class="tag">约 1.5h</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ====== TIPS ====== -->
+<section class="section" id="toc-tips">
+  <h2 class="section-title"><span class="icon">💡</span>全程实用贴士</h2>
+  <ul class="tip-list">
+    <li><span class="tip-icon">🕐</span> <span>户外活动尽量排在上午与傍晚——午后 14:00–16:00 草原紫外线最强且可能有雷阵雨，这段时段安排驾驶或室内（博物馆/酒店休整）。</span></li>
+    <li><span class="tip-icon">📱</span> <span>出发前务必在高德地图下载"锡林郭勒盟"离线地图——多伦湖环湖路、浑善达克沙地边缘、草原深处多处无信号。</span></li>
+    <li><span class="tip-icon">⛽</span> <span>进多伦湖景区前在多伦县城加满油——景区内无加油站，环湖 41km + 榆木川往返约 60km，确保油量充足。</span></li>
+    <li><span class="tip-icon">🦟</span> <span>草原蚊虫午后 16:00 后活跃，备好防蚊喷雾（含 DEET 成分）。</span></li>
+    <li><span class="tip-icon">🚗</span> <span>5人+行李务必租 7座 SUV——多伦湖东环线南段有非铺装土路，普通轿车底盘偏低。</span></li>
+    <li><span class="tip-icon">🧥</span> <span>车内常备薄外套——草原天气变得快，一片云过来温度骤降 5–8°C。</span></li>
+    <li><span class="tip-icon">📸</span> <span>多伦湖上午东线逆光、西线顺光；下午反之。鲸鱼岛用长焦拍压缩感、绮望廊拍全景、观海舟拍人像。</span></li>
+    <li><span class="tip-icon">🍖</span> <span>锡林浩特蒙餐肉食量大，5人点半只烤全羊或一份烤羊排+手把肉即可，别点多浪费。备健胃消食片。</span></li>
+    <li><span class="tip-icon">🎒</span> <span>元上都遗址景区内无商店和餐饮，出发前在正蓝旗上都镇买足水和食物。</span></li>
+  </ul>
+</section>
+
+
+<!-- ====== FOOTER DISCLAIMER ====== -->
+<div class="disclaimer" style="margin-top:32px;text-align:center;">
+  <strong>免责声明</strong><br>
+  本页全部信息（天气、航班、酒店、餐厅、景点、门票、价格、营业时间、评分、活动等）均为 AI 基于公开资料整理的参考建议，可能不准确或已过时，不保证与实时情况一致。<br>请务必在官方渠道/订票订房/地图等 App 上核实后再做决定或前往。
+</div>
+
+</div><!-- /container -->
+
+<!-- ====== SCRIPTS ====== -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ===== reminders.js (inlined) =====
+function computeReminders(startDateISO, items) {
+  return items
+    .map(function (it) {
+      var d = new Date(startDateISO + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() - it.leadDays);
+      return { item: it.item, leadDays: it.leadDays, deadline: d.toISOString().slice(0, 10) };
+    })
+    .sort(function (a, b) {
+      return a.deadline < b.deadline ? -1 : a.deadline > b.deadline ? 1 : 0;
+    });
+}
+
+function escapeHTML(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderChecklistHTML(reminders) {
+  var lis = reminders.map(function (r) {
+    return '<li class="todo-item">'
+      + '<input type="checkbox"> '
+      + '<span class="todo-deadline">' + r.deadline + '前</span> '
+      + '<span class="todo-text">' + escapeHTML(r.item) + '（建议提前' + r.leadDays + '天）</span>'
+      + '</li>';
+  }).join('');
+  return lis;
+}
+
+function reminderBadgeHTML(leadDays) {
+  return '<span class="reminder-badge">⚠️ 建议提前' + leadDays + '天订</span>';
+}
+
+// ===== map.js (inlined) =====
+function buildNavLink(lat, lng, label) {
+  return 'https://uri.amap.com/marker?position=' + lng + ',' + lat + '&name=' + encodeURIComponent(label) + '&callnative=1';
+}
+
+function routeCoordinates(points) {
+  return points.map(function (p) { return [p.lat, p.lng]; });
+}
+
+function initTravelMap(elementId, points) {
+  var map = L.map(elementId);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19,
+  }).addTo(map);
+
+
+  points.forEach(function (p, i) {
+    var icon = L.divIcon({
+      className: 'route-pin',
+      html: '<span class="route-pin__num">' + (i + 1) + '</span>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+    });
+    L.marker([p.lat, p.lng], { icon: icon }).addTo(map).bindPopup(
+      '<b>' + (i + 1) + '. ' + escapeHTML(p.name) + '</b><br>'
+      + (p.time ? escapeHTML(p.time) + '<br>' : '')
+      + '<a href="' + buildNavLink(p.lat, p.lng, p.name) + '">📱 手机导航</a>'
+    );
+  });
+
+  var coords = routeCoordinates(points);
+  if (coords.length > 1) {
+    L.polyline(coords, { dashArray: '6 8', weight: 2, color: '#c1783e', opacity: 0.6 }).addTo(map);
+  }
+  map.fitBounds(coords.length ? coords : [[0, 0]], { padding: [30, 30] });
+  return map;
+}
+
+// ===== INIT =====
+(function () {
+  // Reminders
+  var reminders = computeReminders('2026-06-22', [
+    { item: '预订全季酒店（锡林浩特维多利广场店 · 6/22、6/25两晚）', leadDays: 14 },
+    { item: '预订多伦大酒店（多伦县政府广场东侧 · 6/23、6/24两晚）', leadDays: 14 },
+    { item: '一嗨/神州 App 预约 7座SUV（锡林浩特机场取还）', leadDays: 7 },
+    { item: '下载高德地图"锡林郭勒盟"离线地图', leadDays: 3 },
+    { item: '确认 CA8625/CA1110 航班行程单', leadDays: 7 },
+  ]);
+  document.getElementById('checklist').innerHTML = renderChecklistHTML(reminders);
+
+  // Map points (in itinerary order)
+  // All map points (for markers only)
+  var mapPoints = [
+    { lat: 43.9156, lng: 115.9639, name: '锡林浩特机场', time: '6/22 抵达 · 6/26 出发' },
+    { lat: 42.30, lng: 116.20, name: '浑善达克沙地（停靠拍照）', time: '6/23 上午' },
+    { lat: 42.19, lng: 116.48, name: '多伦县城（住宿）', time: '6/23–6/25' },
+    { lat: 42.075, lng: 116.660, name: '多伦湖·鲸鱼岛观景台', time: '6/23 下午' },
+    { lat: 42.065, lng: 116.650, name: '多伦湖·牦牛湖码头', time: '6/23 下午' },
+    { lat: 42.058, lng: 116.645, name: '多伦湖·钓鱼岛', time: '6/23 傍晚' },
+    { lat: 42.063, lng: 116.625, name: '多伦湖·起云台（双层观景）', time: '6/24 上午' },
+    { lat: 42.055, lng: 116.640, name: '多伦湖·绮望廊（最高点全景）', time: '6/24 上午' },
+    { lat: 42.068, lng: 116.630, name: '多伦湖·花海', time: '6/24 上午' },
+    { lat: 42.010, lng: 116.760, name: '榆木川（天然榆树林）', time: '6/24 下午' },
+    { lat: 42.062, lng: 116.670, name: '多伦湖·观海舟（沙滩区）', time: '6/24 傍晚' },
+    { lat: 42.360, lng: 116.180, name: '元上都遗址（世界文化遗产）', time: '6/25 上午' },
+    { lat: 42.350, lng: 116.170, name: '金莲川草原', time: '6/25 上午' },
+    { lat: 43.944, lng: 116.086, name: '锡林浩特市区', time: '6/25 傍晚' },
+  ];
+  initTravelMap('map', mapPoints);
+
+})();
+</script>
+</body>
+</html>
